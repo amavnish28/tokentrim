@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, Compass, Sparkles } from "lucide-react";
 import { DashboardPreview } from "./DashboardPreview";
 
@@ -32,13 +33,13 @@ export function HeroSection() {
         </p>
 
         <div className="mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
-          <a
-            href="#how-it-works"
+          <Link
+            href="/analyze"
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-400 px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-lg shadow-teal-500/20 transition-all hover:from-teal-300 hover:to-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A14] sm:w-auto"
           >
             Analyze My Workload
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
-          </a>
+          </Link>
 
           <a
             href="#features"

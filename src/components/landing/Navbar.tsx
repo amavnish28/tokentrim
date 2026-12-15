@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { NAV_LINKS } from "@/data/landing";
 import { BrandLogo } from "./BrandLogo";
@@ -29,13 +30,13 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <a
-            href="#how-it-works"
+          <Link
+            href="/analyze"
             className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-teal-400 to-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-teal-500/20 transition-all hover:from-teal-300 hover:to-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A14]"
           >
             Get Started
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
-          </a>
+          </Link>
         </div>
 
         <button
@@ -70,14 +71,14 @@ export function Navbar() {
                 {item.label}
               </a>
             ))}
-            <a
-              href="#how-it-works"
+            <Link
+              href="/analyze"
               onClick={() => setMobileMenuOpen(false)}
               className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-teal-400 to-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-all hover:from-teal-300 hover:to-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
             >
               Get Started
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </a>
+            </Link>
           </nav>
         </div>
       ) : null}
