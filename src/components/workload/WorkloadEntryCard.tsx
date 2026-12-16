@@ -1,6 +1,12 @@
 import { Trash2 } from "lucide-react";
 import {
+  formatModelOptionLabel,
+  getModelsByProvider,
+  isSupportedProvider,
+  MODEL_TIER_LABELS,
   PROVIDERS,
+} from "@/data/model-catalog";
+import {
   QUALITY_REQUIREMENT_OPTIONS,
   TASK_TYPE_OPTIONS,
   type WorkloadDraft,
@@ -52,6 +58,22 @@ export function WorkloadEntryCard({
   const batchPercentId = `${baseId}-batchEligiblePercent`;
   const qualityErrorId = `${baseId}-qualityRequirement-error`;
 
+  const providerModels = isSupportedProvider(entry.provider)
+    ? getModelsByProvider(entry.provider)
+    : [];
+  const selectedModel = providerModels.find(
+    (model) =>
+      model.id === entry.model || model.apiModelId === entry.model,
+  );
+  const trimmedModel = entry.model.trim();
+  const hasUncatalogedModel =
+    trimmedModel.length > 0 && selectedModel === undefined;
+  const modelHint = selectedModel
+    ? `API ID: ${selectedModel.apiModelId} · Tier: ${MODEL_TIER_LABELS[selectedModel.tier]}`
+    : hasUncatalogedModel
+      ? "Saved model identifier retained for compatibility. You can keep it or choose a catalog model."
+      : "Select a verified model for the chosen provider.";
+
   return (
     <section
       aria-labelledby={`${baseId}-heading`}
@@ -71,7 +93,11 @@ export function WorkloadEntryCard({
             </h2>
             <p className="text-xs text-slate-400">
               {entry.provider || "Select provider"}
-              {entry.model.trim() ? ` · ${entry.model.trim()}` : ""}
+              {selectedModel
+                ? ` · ${selectedModel.displayName} (${MODEL_TIER_LABELS[selectedModel.tier]})`
+                : trimmedModel
+                  ? ` · ${trimmedModel}`
+                  : ""}
             </p>
           </div>
         </div>
@@ -120,18 +146,16 @@ export function WorkloadEntryCard({
           <WorkloadFormField
             id={modelId}
             label="Model"
-            hint="Enter the exact model identifier you currently use."
+            hint={modelHint}
             error={errors.model}
           >
-            <input
+            <select
               id={modelId}
-              type="text"
-              value={entry.model}
-              placeholder="e.g. gpt-4o or claude-sonnet-4"
+              value={selectedModel ? selectedModel.id : entry.model}
               aria-invalid={Boolean(errors.model)}
               aria-describedby={getFieldDescribedBy(
                 modelId,
-                "Enter the exact model identifier you currently use.",
+                modelHint,
                 errors.model,
               )}
               onChange={(event) =>
@@ -139,7 +163,19 @@ export function WorkloadEntryCard({
               }
               onBlur={() => onBlur(entry.id, "model")}
               className={getInputClassName(Boolean(errors.model))}
-            />
+            >
+              <option value="">Select a model...</option>
+              {hasUncatalogedModel ? (
+                <option value={entry.model}>
+                  {trimmedModel} (Saved / Uncataloged)
+                </option>
+              ) : null}
+              {providerModels.map((model) => (
+                <option key={model.id} value={model.id}>
+                  {formatModelOptionLabel(model)}
+                </option>
+              ))}
+            </select>
           </WorkloadFormField>
 
           <WorkloadFormField

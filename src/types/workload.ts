@@ -1,13 +1,6 @@
-export const PROVIDERS = [
-  "OpenAI",
-  "Anthropic",
-  "Google Gemini",
-  "Mistral",
-  "DeepSeek",
-  "Groq",
-] as const;
+import { PROVIDERS, type Provider } from "@/data/model-catalog";
 
-export type Provider = (typeof PROVIDERS)[number];
+export { PROVIDERS, type Provider };
 
 export const TASK_TYPES = [
   "chat",
