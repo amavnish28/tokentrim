@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
+import { isModelCompatibleWithProvider } from "@/data/model-catalog";
 import {
   clearWorkloadDrafts,
   loadWorkloadDrafts,
@@ -140,12 +141,29 @@ function WorkloadAnalyzerClient() {
   ) {
     setValidatedEntries(null);
 
-    const updatedDrafts = drafts.map((entry) =>
-      entry.id === id ? { ...entry, [field]: value } : entry,
-    );
+    const updatedDrafts = drafts.map((entry) => {
+      if (entry.id !== id) {
+        return entry;
+      }
+
+      if (field === "provider") {
+        const keepModel = isModelCompatibleWithProvider(entry.model, value);
+        return {
+          ...entry,
+          provider: value,
+          model: keepModel ? entry.model : "",
+        };
+      }
+
+      return { ...entry, [field]: value };
+    });
     commitDrafts(updatedDrafts);
 
-    if (hasSubmitted || entryErrors[id]?.[field]) {
+    const shouldRevalidateField = hasSubmitted || entryErrors[id]?.[field];
+    const shouldRevalidateModel =
+      field === "provider" && (hasSubmitted || entryErrors[id]?.model);
+
+    if (shouldRevalidateField || shouldRevalidateModel) {
       const target = updatedDrafts.find((entry) => entry.id === id);
       if (target) {
         const result = validateWorkloadEntry(target);
@@ -153,7 +171,8 @@ function WorkloadAnalyzerClient() {
           ...prevErrors,
           [id]: {
             ...prevErrors[id],
-            [field]: result.errors[field],
+            ...(shouldRevalidateField ? { [field]: result.errors[field] } : {}),
+            ...(shouldRevalidateModel ? { model: result.errors.model } : {}),
           },
         }));
       }
